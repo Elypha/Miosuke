@@ -35,6 +35,7 @@ public static class MioConfig
     {
         Directory.CreateDirectory(ConfigDirectory);
         Config = LoadConfiguration<T>(MainConfigFile);
+        Config.Normalise();
         return (T)Config;
     }
 
@@ -49,6 +50,7 @@ public static class MioConfig
         if (isRelativePath) path = Path.Combine(ConfigDirectory, path);
 
         OnSave?.Invoke();
+        config.Normalise();
         var jsonUtf8Bytes = ConfigIo.Serialize(config);
 
         void Write()
@@ -137,7 +139,10 @@ public static class MioConfig
     }
 }
 
-public interface IMioConfig;
+public interface IMioConfig
+{
+    void Normalise() { }
+}
 
 public class ConfigIo
 {
