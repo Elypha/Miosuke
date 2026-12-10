@@ -57,14 +57,17 @@ public static class SettingsControls
         string hotkeyId,
         ref VirtualKey[] hotkey,
         string help,
-        float width = 160f)
+        float width = 160f,
+        bool managed = true)
     {
-        var changed = ManagedCheckbox(checkboxId, ref enabled);
+        bool changed;
+        using (PushManagedControlBackground(managed))
+            changed = ImGui.Checkbox(checkboxId, ref enabled);
 
         ImGui.SameLine();
         using (ImRaii.Disabled(!enabled))
         {
-            using var background = PushManagedControlBackground();
+            using var background = PushManagedControlBackground(managed);
             var result = editor.Draw(hotkeyId, ref hotkey, width);
             changed |= result.Changed;
         }

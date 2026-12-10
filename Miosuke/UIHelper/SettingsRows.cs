@@ -159,10 +159,11 @@ public static class SettingsRows
         string help,
         float width = 160f,
         Vector4? labelColour = null,
-        Action? onChanged = null)
+        Action? onChanged = null,
+        bool managed = true)
     {
         layout.BeginRow(label, labelColour ?? Ui.ColourWhiteDim);
-        var changed = SettingsControls.ShortcutControls(checkboxId, ref enabled, hotkeyEditor, hotkeyId, ref hotkey, help, width);
+        var changed = SettingsControls.ShortcutControls(checkboxId, ref enabled, hotkeyEditor, hotkeyId, ref hotkey, help, width, managed);
         if (changed)
         {
             onChanged?.Invoke();

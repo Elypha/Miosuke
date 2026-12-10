@@ -159,6 +159,8 @@ public static class Ui
         ImGui.SetCursorPosY(cursorY + (0.65f * ImGui.GetTextLineHeight()));
     }
 
+    public const float AccentBlockIndent = 14f;
+
     public static void DrawAccentTextBlock(
         string? title,
         string body,
@@ -166,25 +168,31 @@ public static class Ui
         string? accentTooltip = null,
         Vector4? bodyColour = null)
     {
+        DrawAccentBlock(accentColour, () =>
+        {
+            if (!string.IsNullOrWhiteSpace(title))
+            {
+                ImGui.TextColored(accentColour, title);
+            }
+
+            if (!string.IsNullOrWhiteSpace(body))
+            {
+                using var textColour = ImRaii.PushColor(ImGuiCol.Text, bodyColour.GetValueOrDefault(), bodyColour.HasValue);
+                ImGui.TextWrapped(body);
+            }
+        }, accentTooltip);
+    }
+
+    public static void DrawAccentBlock(Vector4 accentColour, Action drawContent, string? accentTooltip = null)
+    {
         const float lineWidth = 5f;
-        const float indent = 14f;
         const float lineOffset = 2f;
         var start = ImGui.GetCursorScreenPos();
         var cursorX = ImGui.GetCursorPosX();
 
-        ImGui.SetCursorPosX(cursorX + indent);
+        ImGui.SetCursorPosX(cursorX + AccentBlockIndent);
         ImGui.BeginGroup();
-        if (!string.IsNullOrWhiteSpace(title))
-        {
-            ImGui.TextColored(accentColour, title);
-        }
-
-        if (!string.IsNullOrWhiteSpace(body))
-        {
-            using var textColour = ImRaii.PushColor(ImGuiCol.Text, bodyColour.GetValueOrDefault(), bodyColour.HasValue);
-            ImGui.TextWrapped(body);
-        }
-
+        drawContent();
         ImGui.EndGroup();
 
         var end = ImGui.GetItemRectMax();
