@@ -9,7 +9,7 @@ public sealed class Shortcut
 {
     private bool _idle = true;
 
-    public void Update(bool enabled, VirtualKey[] keys, WindowSystem ownWindows, Action trigger)
+    public void Update(bool enabled, VirtualKey[] keys, WindowSystem ownWindows, Action trigger, bool strict = false)
     {
         if (!enabled)
         {
@@ -19,7 +19,7 @@ public sealed class Shortcut
 
         if (_idle)
         {
-            if (!IsPressed(keys, ownWindows)) return;
+            if (!IsPressed(keys, ownWindows, strict)) return;
 
             trigger();
             _idle = false;
@@ -36,8 +36,9 @@ public sealed class Shortcut
 
     // not KeyState, the game misses keys pressed while an imgui text box has focus and then thinks they're still up.
     // typing anywhere but our own windows doesn't count, e.g. AltGr+S is Ctrl+Alt+S
-    private static bool IsPressed(VirtualKey[] keys, WindowSystem ownWindows) =>
+    private static bool IsPressed(VirtualKey[] keys, WindowSystem ownWindows, bool strict) =>
         IsHeld(keys)
+        && (!strict || !IsOtherKeyHeld(keys))
         && Dalamud.Utility.Util.ApplicationIsActivated()
         && (!ImGui.GetIO().WantTextInput || ownWindows.HasAnyFocus)
         && !IsGameTextInputActive();
@@ -48,8 +49,14 @@ public sealed class Shortcut
         return module != null && module->IsTextInputActive();
     }
 
-    private static bool IsHeld(VirtualKey[] keys) =>
-        keys.All(static key => (GetAsyncKeyState((int)key) & 0x8000) != 0);
+    private static bool IsHeld(VirtualKey[] keys) => keys.All(IsDown);
+
+    // same keys Hotkey.IsActive checks. the valid list has no LCONTROL and friends or mouse buttons,
+    // so holding ctrl doesn't count as an extra key
+    private static bool IsOtherKeyHeld(VirtualKey[] keys) =>
+        Service.KeyState.GetValidVirtualKeys().Any(key => !keys.Contains(key) && IsDown(key));
+
+    private static bool IsDown(VirtualKey key) => (GetAsyncKeyState((int)key) & 0x8000) != 0;
 
     [DllImport("user32.dll")]
     private static extern short GetAsyncKeyState(int virtualKey);
